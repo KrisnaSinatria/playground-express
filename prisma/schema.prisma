@@ -1,7 +1,4 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// This is your Prisma schema file
 
 generator client {
   provider = "prisma-client-js"
@@ -16,10 +13,24 @@ model Users {
   id        Int      @id @default(autoincrement())
   email     String   @unique
   password  String   @db.VarChar(255)
-  role      String   @default("admin")
-  createdAt DateTime @default(now())
+  role      String
+  createdAt DateTime @default(now()) @map("created_at")
 
+  admin      Admins?
   technician Technicians?
+
+  @@map("users")
+}
+
+model Admins {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique @map("user_id")
+  username  String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user Users @relation(fields: [userId], references: [id])
+
+  @@map("admins")
 }
 
 model Technicians {
@@ -30,6 +41,88 @@ model Technicians {
 
   user    Users     @relation(fields: [userId], references: [id])
   repairs Repairs[]
+
+  @@map("technicians")
+}
+
+model Suppliers {
+  id          Int      @id @default(autoincrement())
+  name        String
+  address     String
+  phoneNumber String   @map("phone_number")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  inventories Inventories[]
+
+  @@map("suppliers")
+}
+
+model CategoryProducts {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  products Products[]
+
+  @@map("category_products")
+}
+
+model Products {
+  id                Int      @id @default(autoincrement())
+  categoryProductId Int      @map("category_product_id")
+  codeProduct       String   @unique @map("code_product")
+  nameProduct       String   @map("name_product")
+  price             Int
+  stock             Int
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  categoryProduct CategoryProducts @relation(fields: [categoryProductId], references: [id])
+
+  inventories      Inventories[]
+  transactionItems TransactionItems[]
+
+  @@map("products")
+}
+
+model Inventories {
+  id         Int      @id @default(autoincrement())
+  productId  Int      @map("product_id")
+  supplierId Int?     @map("supplier_id")
+  stock      Int
+  orderDate  DateTime @map("order_date")
+  operation  String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  product  Products   @relation(fields: [productId], references: [id])
+  supplier Suppliers? @relation(fields: [supplierId], references: [id])
+
+  @@map("inventories")
+}
+
+model Transactions {
+  id           Int      @id @default(autoincrement())
+  code         String   @unique @map("code")
+  totalAmount  Int      @map("total_amount")
+  paidAmount   Int      @map("paid_amount")
+  changeAmount Int      @map("change_amount")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  transactionItems TransactionItems[]
+
+  @@map("transactions")
+}
+
+model TransactionItems {
+  id            Int @id @default(autoincrement())
+  transactionId Int @map("transaction_id")
+  productId     Int @map("product_id")
+  quantity      Int
+  price         Int
+
+  transaction Transactions @relation(fields: [transactionId], references: [id])
+  product     Products     @relation(fields: [productId], references: [id])
+
+  @@map("transaction_items")
 }
 
 model Repairs {
@@ -38,8 +131,10 @@ model Repairs {
   nameCustomer String   @map("name_customer")
   description  String
   price        Int
-  status       String   @default("pending")
+  status       String
   createdAt    DateTime @default(now()) @map("created_at")
 
   technician Technicians @relation(fields: [technicianId], references: [id])
+
+  @@map("repairs")
 }
