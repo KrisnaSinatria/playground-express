@@ -1,7 +1,6 @@
 import type { Request, Response } from 'express'
 import prisma from '../database.js'
 
-// Get all
 export const getTransactions = async (req: Request, res: Response) => {
   try {
     const transactions = await prisma.transactions.findMany({
@@ -49,7 +48,6 @@ export const createTransaction = async (req: Request, res: Response) => {
   try {
     const { paidAmount, items } = req.body
 
-    // Basic validation
     if (!paidAmount || !items) {
       return res.status(400).json({
         success: false,
@@ -57,12 +55,10 @@ export const createTransaction = async (req: Request, res: Response) => {
       })
     }
 
-    // Run database operations atomically in a transaction
     const result = await prisma.$transaction(async (tx) => {
       let totalAmount = 0
       const transactionItemsData = []
 
-      // 1. Loop through items to validate products, calculate total, and prepare insert data
       for (const item of items) {
         const product = await tx.products.findUnique({
           where: { id: Number(item.productId) }
@@ -82,7 +78,6 @@ export const createTransaction = async (req: Request, res: Response) => {
           price: product.price
         })
 
-        // 2. Decrement product stock (allowing negative as requested)
         await tx.products.update({
           where: { id: product.id },
           data: {
@@ -93,13 +88,10 @@ export const createTransaction = async (req: Request, res: Response) => {
         })
       }
 
-      // Calculate change
       const changeAmount = Number(paidAmount) - totalAmount
 
-      // Generate a unique transaction code
       const code = 'TX-' + Date.now().toString() + Math.floor(1000 + Math.random() * 9000).toString()
 
-      // 3. Create the transaction and its items
       const transaction = await tx.transactions.create({
         data: {
           code,

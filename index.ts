@@ -31,7 +31,6 @@ app.use(express.json())
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec))
 
 
-// Add this: Serve the raw JSON specification for Postman/other tools
 app.get('/api-docs-json', (req, res) => {
   res.json(swaggerSpec)
 })

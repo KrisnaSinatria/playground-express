@@ -1,7 +1,6 @@
 import type { Request, Response } from 'express'
 import prisma from '../database.js'
 
-// Get all
 export const getInventories = async (req: Request, res: Response) => {  
   try {
     const inventories = await prisma.inventories.findMany({
@@ -16,7 +15,7 @@ export const getInventories = async (req: Request, res: Response) => {
   }
 }
 
-// Get by ID
+ 
 export const getInventoryById = async (req: Request, res: Response) => {
   try {
     const id = parseInt(req.params.id as string)
@@ -27,7 +26,7 @@ export const getInventoryById = async (req: Request, res: Response) => {
         supplier: true
       }
     })
-    
+
     if (!inventory) {
       return res.status(404).json({ success: false, message: 'Inventory record not found' })
     }
@@ -38,7 +37,7 @@ export const getInventoryById = async (req: Request, res: Response) => {
   }
 }
 
-// Create
+ 
 export const createInventory = async (req: Request, res: Response) => {
   try {
     const { productId, supplierId, stock, orderDate, operation } = req.body
@@ -65,7 +64,7 @@ export const createInventory = async (req: Request, res: Response) => {
   }
 }
 
-// Update
+ 
 export const updateInventory = async (req: Request, res: Response) => {
   try {
     const id = parseInt(req.params.id as string)
@@ -88,7 +87,7 @@ export const updateInventory = async (req: Request, res: Response) => {
   }
 }
 
-// Delete
+ 
 export const deleteInventory = async (req: Request, res: Response) => {
   try {
     const id = parseInt(req.params.id as string)

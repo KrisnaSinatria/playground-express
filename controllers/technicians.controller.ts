@@ -14,7 +14,7 @@ export const getTechnicians = async (req: Request, res: Response) => {
 // Get by ID
 export const getTechnicianById = async (req: Request, res: Response) => {
   try {
-    const id = parseInt(req.params.id as string)
+    const id = req.params.id as string
     const technician = await prisma.technicians.findUnique({ where: { id } })
     
     if (!technician) {
@@ -30,9 +30,14 @@ export const getTechnicianById = async (req: Request, res: Response) => {
 // Create
 export const createTechnician = async (req: Request, res: Response) => {
   try {
-    const { userId, username } = req.body
+    const { id, username, role } = req.body
+    
+    if (!id || !username) {
+      return res.status(400).json({ success: false, error: 'id (Supabase UUID) and username are required' })
+    }
+
     const technician = await prisma.technicians.create({
-      data: { userId: Number(userId), username }
+      data: { id, username, role: role || 'technician' }
     })
     res.status(201).json({ success: true, data: technician })
   } catch (error: any) {
@@ -43,12 +48,12 @@ export const createTechnician = async (req: Request, res: Response) => {
 // Update
 export const updateTechnician = async (req: Request, res: Response) => {
   try {
-    const id = parseInt(req.params.id as string)
-    const { userId, username } = req.body
+    const id = req.params.id as string
+    const { username, role } = req.body
     
     const technician = await prisma.technicians.update({
       where: { id },
-      data: { userId: userId ? Number(userId) : undefined, username }
+      data: { username, role }
     })
     
     res.json({ success: true, data: technician })
@@ -60,7 +65,7 @@ export const updateTechnician = async (req: Request, res: Response) => {
 // Delete
 export const deleteTechnician = async (req: Request, res: Response) => {
   try {
-    const id = parseInt(req.params.id as string)
+    const id = req.params.id as string
     await prisma.technicians.delete({ where: { id } })
     res.json({ success: true, message: 'Deleted successfully' })
   } catch (error: any) {

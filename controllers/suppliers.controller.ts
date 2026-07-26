@@ -1,7 +1,6 @@
 import type { Request, Response } from 'express'
 import prisma from '../database.js'
 
-// Get all
 export const getSuppliers = async (req: Request, res: Response) => {  
   try {
     const suppliers = await prisma.suppliers.findMany()
@@ -11,7 +10,7 @@ export const getSuppliers = async (req: Request, res: Response) => {
   }
 }
 
-// Get by ID
+ 
 export const getSupplierById = async (req: Request, res: Response) => {
   try {
     const id = parseInt(req.params.id as string)
@@ -27,7 +26,7 @@ export const getSupplierById = async (req: Request, res: Response) => {
   }
 }
 
-// Create
+ 
 export const createSupplier = async (req: Request, res: Response) => {
   try {
     const { name, address, phoneNumber } = req.body
@@ -45,7 +44,7 @@ export const createSupplier = async (req: Request, res: Response) => {
   }
 }
 
-// Update
+ 
 export const updateSupplier = async (req: Request, res: Response) => {
   try {
     const id = parseInt(req.params.id as string)
@@ -62,7 +61,7 @@ export const updateSupplier = async (req: Request, res: Response) => {
   }
 }
 
-// Delete
+ 
 export const deleteSupplier = async (req: Request, res: Response) => {
   try {
     const id = parseInt(req.params.id as string)

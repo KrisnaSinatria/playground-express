@@ -9,37 +9,20 @@ datasource db {
   provider = "postgresql"
 }
 
-model Users {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  password  String   @db.VarChar(255)
-  role      String
-  createdAt DateTime @default(now()) @map("created_at")
-
-  admin      Admins?
-  technician Technicians?
-
-  @@map("users")
-}
-
 model Admins {
   id        Int      @id @default(autoincrement())
-  userId    Int      @unique @map("user_id")
   username  String
   createdAt DateTime @default(now()) @map("created_at")
-
-  user Users @relation(fields: [userId], references: [id])
 
   @@map("admins")
 }
 
 model Technicians {
-  id        Int      @id @default(autoincrement())
-  userId    Int      @unique @map("user_id")
+  id        String   @id
   username  String
+  role      String   @default("technician")
   createdAt DateTime @default(now()) @map("created_at")
 
-  user    Users     @relation(fields: [userId], references: [id])
   repairs Repairs[]
 
   @@map("technicians")
@@ -127,7 +110,7 @@ model TransactionItems {
 
 model Repairs {
   id           Int      @id @default(autoincrement())
-  technicianId Int      @map("technician_id")
+  technicianId String      @map("technician_id")
   nameCustomer String   @map("name_customer")
   description  String
   price        Int
